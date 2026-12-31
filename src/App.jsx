@@ -45,7 +45,7 @@ const cdCss = `
 .cd-box small{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
 `
 
-function Countdown({ onDone }) {
+function Countdown() {
   const [now, setNow] = useState(Date.now())
 
   useEffect(() => {
@@ -54,14 +54,8 @@ function Countdown({ onDone }) {
   }, [])
 
   const diff = NEW_YEAR - now
-  const done = diff <= 0
 
-  // Time khatam hote hi App ko batao, taaki "Tap here" button dikhe
-  useEffect(() => {
-    if (done) onDone()
-  }, [done, onDone])
-
-  if (done) return <div className="countdown">
+  if (diff <= 0) return <div className="countdown">
     <style>{cdCss}</style>
     <h2>Happy New Year 🎉</h2>
   </div>
@@ -90,8 +84,6 @@ export default function App() {
   const [page, setPage] = useState(0)
   const [popping, setPopping] = useState(false)
   const [songDone, setSongDone] = useState(false)
-  // Agar page kholte waqt hi New Year aa chuka ho, toh button turant dikhe
-  const [ready, setReady] = useState(() => Date.now() >= NEW_YEAR.getTime())
   const next = () => setPage(p => p + 1)
 
   // Page 2 par gaana bajega, aur gaana khatam hone ke baad hi Next chalega
@@ -117,12 +109,12 @@ export default function App() {
   return <main>
     <style>{popCss}</style>
     {page === 0 && <Fireworks />}
-    {page === 0 && <Countdown onDone={() => setReady(true)} />}
+    {page === 0 && <Countdown />}
     {page >= 1 && <Petals />}
     {popping && <Boom />}
     {page === 4 && <Celebration />}
     <section key={page} className={`page p${page}`}>
-      {page === 0 && ready && <button className={popping ? 'gone' : ''} onClick={tap}>Tap here</button>}
+      {page === 0 && <button className={popping ? 'gone' : ''} onClick={tap}>Tap here</button>}
       {page === 1 && <div className="card">
         <h1>{cfg.hello.title}</h1><p>{cfg.hello.text}</p><button onClick={next}>Next ❤</button>
       </div>}

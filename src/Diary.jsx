@@ -33,6 +33,28 @@ const css = `
 
 const hearts = ['❤️', '💖', '💗', '💕', '🌹', '💘']
 
+// Diary khulne par ek romantic chime (koi audio file nahi chahiye)
+const playChime = () => {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)()
+    const notes = [523, 659, 784, 1047, 784, 1047]
+    notes.forEach((f, i) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const t = ctx.currentTime + i * 0.28
+      osc.type = 'sine'
+      osc.frequency.value = f
+      gain.gain.setValueAtTime(0.0001, t)
+      gain.gain.exponentialRampToValueAtTime(0.22, t + 0.06)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.4)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start(t)
+      osc.stop(t + 1.5)
+    })
+    setTimeout(() => ctx.close(), 4000)
+  } catch {}
+}
+
 const Falling = ({ photos, Photo }) => {
   if (!photos || photos.length === 0) return null
   return <div className="fall" aria-hidden="true">
@@ -55,6 +77,11 @@ export default function Diary({ photos, Photo }) {
   const [name, setName] = useState('')
   const [wrong, setWrong] = useState(false)
   const [bursts, setBursts] = useState([])
+
+  // Diary khulne par romantic chime
+  useEffect(() => {
+    if (turned === 1) playChime()
+  }, [turned])
 
   // Rose page khulne par song bajega, page band hone par ruk jayega
   useEffect(() => {
@@ -94,7 +121,7 @@ export default function Diary({ photos, Photo }) {
     else setWrong(true)
   }
 
-   if (lock === 'ask') return <div className="card secret">
+  if (lock === 'ask') return <div className="card secret">
     <style>{css}</style>
     <div className="big">🔒</div>
     <h1>Who are you thinking about?</h1>

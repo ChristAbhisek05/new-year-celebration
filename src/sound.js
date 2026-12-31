@@ -37,7 +37,7 @@ function playTune() {
 
 export function startMusic() {
   startSound()
-  const s = new Audio('/music.mp3')
+  const s = new Audio('/romantic.mp3')
   song = s
   s.loop = true
   s.volume = 0.5

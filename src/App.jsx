@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import cfg from './config.js'
 import Fireworks from './Fireworks.jsx'
 import Diary from './Diary.jsx'
 import Celebration from './Celebration.jsx'
-import { startSound, boom } from './sound.js'
+import { startSound, boom, startMusic, stopMusic } from './sound.js'
 
 function Photo({ src }) {
   const [bad, setBad] = useState(false)
@@ -39,12 +39,18 @@ export default function App() {
   const [popping, setPopping] = useState(false)
   const next = () => setPage(p => p + 1)
 
+  // Page 2 par gaana chalega, baaki pages par band rahega
+  useEffect(() => {
+    if (page === 2) startMusic()
+    else stopMusic()
+  }, [page])
+
   const tap = () => {
     if (popping) return
     startSound()
-        for (let i = 0; i < 7; i++) setTimeout(boom, i * 170)
+    for (let i = 0; i < 7; i++) setTimeout(boom, i * 170)
     setPopping(true)
-        setTimeout(() => { setPopping(false); setPage(1) }, 5000)
+    setTimeout(() => { setPopping(false); setPage(1) }, 5000)
   }
 
   return <main>

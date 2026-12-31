@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react'
-import { startMusic, stopMusic } from './sound.js'
+import { useState } from 'react'
 
 const css = `
 .wrap{width:min(860px,100%,calc((100dvh - 60px) * 4 / 3))}
@@ -28,7 +27,6 @@ export default function Diary({ photos, Photo }) {
   const [name, setName] = useState('')
   const [wrong, setWrong] = useState(false)
 
-  useEffect(() => { startMusic(); return stopMusic }, [])
 
   const check = () => {
     const n = name.toLowerCase().replace(/\s/g, '')

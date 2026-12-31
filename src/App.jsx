@@ -34,6 +34,52 @@ const Boom = () => <div className="boom" aria-hidden="true">
   })}
 </div>
 
+const NEW_YEAR = new Date(2027, 0, 1, 0, 0, 0)
+
+const cdCss = `
+.countdown{position:fixed;top:28px;left:50%;transform:translateX(-50%);z-index:4;text-align:center;color:#fff0f5;font-family:Quicksand,sans-serif;pointer-events:none;width:max-content;max-width:95vw}
+.countdown h2{font-size:1.5rem;margin:0 0 10px;font-weight:700;text-shadow:0 2px 8px #0008}
+.cd-row{display:flex;gap:12px;justify-content:center}
+.cd-box{background:#ffffff1f;border:1px solid #ffffff44;border-radius:14px;padding:8px 12px;min-width:64px}
+.cd-box b{display:block;font-size:1.6rem;line-height:1.1}
+.cd-box small{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+`
+
+function Countdown() {
+  const [now, setNow] = useState(Date.now())
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+
+  const diff = NEW_YEAR - now
+
+  if (diff <= 0) return <div className="countdown">
+    <style>{cdCss}</style>
+    <h2>Happy New Year 🎉</h2>
+  </div>
+
+  const s = Math.floor(diff / 1000)
+  const parts = [
+    ['Days', Math.floor(s / 86400)],
+    ['Hours', Math.floor((s % 86400) / 3600)],
+    ['Min', Math.floor((s % 3600) / 60)],
+    ['Sec', s % 60]
+  ]
+
+  return <div className="countdown">
+    <style>{cdCss}</style>
+    <h2>Countdown to 2027 🎆</h2>
+    <div className="cd-row">
+      {parts.map(([label, v]) => <div className="cd-box" key={label}>
+        <b>{String(v).padStart(2, '0')}</b>
+        <small>{label}</small>
+      </div>)}
+    </div>
+  </div>
+}
+
 export default function App() {
   const [page, setPage] = useState(0)
   const [popping, setPopping] = useState(false)
@@ -63,6 +109,7 @@ export default function App() {
   return <main>
     <style>{popCss}</style>
     {page === 0 && <Fireworks />}
+    {page === 0 && <Countdown />}
     {page >= 1 && <Petals />}
     {popping && <Boom />}
     {page === 4 && <Celebration />}

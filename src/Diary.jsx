@@ -71,7 +71,7 @@ export default function Diary({ photos, Photo }) {
     <style>{css}</style>
     <div className={`book ${turned === 0 ? 'closed' : ''}`}>
       <div className="base" onClick={() => setLock('ask')}>
-        <div className="big">🔒</div><p>Ek secret hai, tap karo</p>
+        <div className="big">🔒</div><p>There is a secret, tap here</p>
       </div>
       {Array.from({ length: total }, (_, i) => {
         const done = i < turned

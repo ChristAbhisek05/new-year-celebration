@@ -23,7 +23,15 @@ const css = `
 .fall-item{position:absolute;top:-140px;opacity:.85;animation:fallDown linear infinite}
 .fall-item img{width:100%;height:auto;display:block;border-radius:8px;border:3px solid #fff;box-shadow:0 4px 10px #0005}
 @keyframes fallDown{to{transform:translateY(115vh) rotate(360deg)}}
+.burst{position:fixed;width:0;height:0;z-index:2;pointer-events:none}
+.burst s{position:absolute;left:0;top:0;text-decoration:none;font-size:26px;animation:heartPop 1.4s ease-out forwards}
+@keyframes heartPop{
+  from{transform:translate(-50%,-50%) scale(.3);opacity:1}
+  to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.3);opacity:0}
+}
 `
+
+const hearts = ['❤️', '💖', '💗', '💕', '🌹', '💘']
 
 const Falling = ({ photos, Photo }) => {
   if (!photos || photos.length === 0) return null
@@ -46,6 +54,7 @@ export default function Diary({ photos, Photo }) {
   const [lock, setLock] = useState('book')
   const [name, setName] = useState('')
   const [wrong, setWrong] = useState(false)
+  const [bursts, setBursts] = useState([])
 
   // Rose page khulne par song bajega, page band hone par ruk jayega
   useEffect(() => {
@@ -55,6 +64,28 @@ export default function Diary({ photos, Photo }) {
     song.volume = 0.5
     song.play().catch(() => {})
     return () => song.pause()
+  }, [lock])
+
+  // Rose page par hearts ke burst: har 1.2 second par random jagah, aur click par bhi
+  useEffect(() => {
+    if (lock !== 'open') return
+    let id = 0
+    const add = (x, y) => {
+      const key = ++id
+      setBursts(b => [...b.slice(-4), { key, x, y }])
+      setTimeout(() => setBursts(b => b.filter(o => o.key !== key)), 1500)
+    }
+    const timer = setInterval(
+      () => add(Math.random() * innerWidth, Math.random() * innerHeight * 0.8),
+      1200
+    )
+    const click = e => add(e.clientX, e.clientY)
+    addEventListener('click', click)
+    return () => {
+      clearInterval(timer)
+      removeEventListener('click', click)
+      setBursts([])
+    }
   }, [lock])
 
   const check = () => {
@@ -77,6 +108,16 @@ export default function Diary({ photos, Photo }) {
 
   if (lock === 'open') return <>
     <Falling photos={photos} Photo={Photo} />
+    {bursts.map(o => <div key={o.key} className="burst" style={{ left: o.x, top: o.y }}>
+      {Array.from({ length: 16 }, (_, n) => {
+        const a = (n / 16) * Math.PI * 2
+        const r = 90 + (n % 3) * 50
+        return <s key={n} style={{
+          '--x': `${Math.cos(a) * r}px`,
+          '--y': `${Math.sin(a) * r}px`
+        }}>{hearts[n % hearts.length]}</s>
+      })}
+    </div>)}
     <div className="card secret">
       <style>{css}</style>
       <div className="rose"><Photo src="/photos/rose.jpeg" /></div>

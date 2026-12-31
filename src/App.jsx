@@ -3,7 +3,7 @@ import cfg from './config.js'
 import Fireworks from './Fireworks.jsx'
 import Diary from './Diary.jsx'
 import Celebration from './Celebration.jsx'
-import { startSound, boom, startMusic, stopMusic } from './sound.js'
+import { startSound, boom } from './sound.js'
 
 function Photo({ src }) {
   const [bad, setBad] = useState(false)
@@ -37,12 +37,19 @@ const Boom = () => <div className="boom" aria-hidden="true">
 export default function App() {
   const [page, setPage] = useState(0)
   const [popping, setPopping] = useState(false)
+  const [songDone, setSongDone] = useState(false)
   const next = () => setPage(p => p + 1)
 
-  // Page 2 par gaana chalega, baaki pages par band rahega
+  // Page 2 par gaana bajega, aur gaana khatam hone ke baad hi Next chalega
   useEffect(() => {
-    if (page === 2) startMusic()
-    else stopMusic()
+    if (page !== 2) return
+    setSongDone(false)
+    const song = new Audio('/romantic.mp3')
+    song.volume = 0.5
+    song.onended = () => setSongDone(true)
+    // Agar gaana na chale (browser block ya file nahi mili), toh user atka na rahe
+    song.play().catch(() => setSongDone(true))
+    return () => song.pause()
   }, [page])
 
   const tap = () => {
@@ -68,7 +75,12 @@ export default function App() {
         <div className="frame"><Photo src={cfg.praise.photo} /></div>
         <h1>{cfg.praise.title}</h1>
         {cfg.praise.lines.map(l => <p key={l}>{l}</p>)}
-        <button onClick={next}>Next ❤</button>
+        {!songDone && <p style={{ fontSize: '.85rem', opacity: .7 }}>Listen to the song first 🎵</p>}
+        <button
+          onClick={next}
+          disabled={!songDone}
+          style={{ opacity: songDone ? 1 : .5, cursor: songDone ? 'pointer' : 'not-allowed' }}
+        >Next ❤</button>
       </div>}
       {page === 3 && <Diary photos={cfg.diary} Photo={Photo} onDone={next} />}
       {page === 4 && <div className="card">

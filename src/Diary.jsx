@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 const css = `
 .wrap{width:min(860px,100%,calc((100dvh - 60px) * 4 / 3))}
@@ -27,6 +27,15 @@ export default function Diary({ photos, Photo }) {
   const [name, setName] = useState('')
   const [wrong, setWrong] = useState(false)
 
+  // Rose page khulne par song bajega, page band hone par ruk jayega
+  useEffect(() => {
+    if (lock !== 'open') return
+    const song = new Audio('/rose-song.mp3')
+    song.loop = true
+    song.volume = 0.5
+    song.play().catch(() => {})
+    return () => song.pause()
+  }, [lock])
 
   const check = () => {
     const n = name.toLowerCase().replace(/\s/g, '')
@@ -37,19 +46,19 @@ export default function Diary({ photos, Photo }) {
   if (lock === 'ask') return <div className="card secret">
     <style>{css}</style>
     <div className="big">🔒</div>
-    <h1>Who are you thinking about?</h1>
-    <p>Tell me the truth 🙈</p>
-    <input value={name} placeholder="Type the name..." autoFocus
+    <h1>तुम किसके बारे में सोच रही हो?</h1>
+    <p>सच बताओ 🙈</p>
+    <input value={name} placeholder="नाम लिखो..." autoFocus
       onChange={e => { setName(e.target.value); setWrong(false) }}
       onKeyDown={e => e.key === 'Enter' && check()} />
-    {wrong && <p>Hmm, tell me the truth 🥺</p>}
-    <button onClick={check}>Unlock 💖</button>
+    {wrong && <p>हम्म, सच बताओ 🥺</p>}
+    <button onClick={check}>खोलो 💖</button>
   </div>
 
   if (lock === 'open') return <div className="card secret">
     <style>{css}</style>
     <div className="rose"><Photo src="/photos/rose.jpeg" /></div>
-        <p>This rose is more than just a flower. It holds all the things I could never say. One smile from you makes my whole day bloom.</p>
+    <p>This rose is more than just a flower. It holds all the things I could never say. One smile from you makes my whole day bloom.</p>
     <h1>I love you ❤️</h1>
     <p>as a friend 🤗</p>
   </div>

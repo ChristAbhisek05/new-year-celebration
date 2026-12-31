@@ -17,7 +17,7 @@ const css = `
 .photo::before{content:'';position:absolute;top:-9px;left:36%;width:28%;height:18px;background:#f4a6bfaa}
 .photo span{position:absolute;right:-8px;bottom:-8px;font-size:1.6rem}
 .secret{margin:auto;position:relative;z-index:1}
-.secret input{width:100%;margin-top:16px;padding:12px;border-radius:30px;border:0;text-align:center;font:700 1rem Quicksand,sans-serif}
+.secret input{width:100%;max-width:240px;align-self:center;margin-top:16px;padding:10px;border-radius:30px;border:0;text-align:center;font:700 1rem Quicksand,sans-serif}
 .rose{width:200px;height:240px;margin:auto;border:6px solid #fff;border-radius:16px;overflow:hidden}
 .fall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .fall-item{position:absolute;top:-140px;opacity:.85;animation:fallDown linear infinite}
@@ -94,16 +94,16 @@ export default function Diary({ photos, Photo }) {
     else setWrong(true)
   }
 
-  if (lock === 'ask') return <div className="card secret">
+   if (lock === 'ask') return <div className="card secret">
     <style>{css}</style>
     <div className="big">🔒</div>
-    <h1>तुम किसके बारे में सोच रही हो?</h1>
-    <p>सच बताओ 🙈</p>
-    <input value={name} placeholder="नाम लिखो..." autoFocus
+    <h1>Who are you thinking about?</h1>
+    <p>Tell me the truth 🙈</p>
+    <input value={name} placeholder="Type the name..." autoFocus
       onChange={e => { setName(e.target.value); setWrong(false) }}
       onKeyDown={e => e.key === 'Enter' && check()} />
-    {wrong && <p>हम्म, सच बताओ 🥺</p>}
-    <button onClick={check}>खोलो 💖</button>
+    {wrong && <p>Hmm, tell me the truth 🥺</p>}
+    <button onClick={check}>Unlock 💖</button>
   </div>
 
   if (lock === 'open') return <>

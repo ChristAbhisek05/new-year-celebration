@@ -16,10 +16,30 @@ const css = `
 .photo:nth-child(2){rotate:4deg}
 .photo::before{content:'';position:absolute;top:-9px;left:36%;width:28%;height:18px;background:#f4a6bfaa}
 .photo span{position:absolute;right:-8px;bottom:-8px;font-size:1.6rem}
-.secret{margin:auto}
+.secret{margin:auto;position:relative;z-index:1}
 .secret input{width:100%;margin-top:16px;padding:12px;border-radius:30px;border:0;text-align:center;font:700 1rem Quicksand,sans-serif}
 .rose{width:200px;height:240px;margin:auto;border:6px solid #fff;border-radius:16px;overflow:hidden}
+.fall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.fall-item{position:absolute;top:-140px;opacity:.85;animation:fallDown linear infinite}
+.fall-item img{width:100%;height:auto;display:block;border-radius:8px;border:3px solid #fff;box-shadow:0 4px 10px #0005}
+@keyframes fallDown{to{transform:translateY(115vh) rotate(360deg)}}
 `
+
+const Falling = ({ photos, Photo }) => {
+  if (!photos || photos.length === 0) return null
+  return <div className="fall" aria-hidden="true">
+    {Array.from({ length: 14 }, (_, i) => (
+      <div key={i} className="fall-item" style={{
+        left: `${(i * 37) % 100}%`,
+        width: `${70 + (i % 3) * 20}px`,
+        animationDuration: `${8 + (i % 5)}s`,
+        animationDelay: `${-i * 0.9}s`
+      }}>
+        <Photo src={photos[i % photos.length]} />
+      </div>
+    ))}
+  </div>
+}
 
 export default function Diary({ photos, Photo }) {
   const [turned, setTurned] = useState(0)
@@ -55,13 +75,16 @@ export default function Diary({ photos, Photo }) {
     <button onClick={check}>खोलो 💖</button>
   </div>
 
-  if (lock === 'open') return <div className="card secret">
-    <style>{css}</style>
-    <div className="rose"><Photo src="/photos/rose.jpeg" /></div>
-    <p>This rose is more than just a flower. It holds all the things I could never say. One smile from you makes my whole day bloom.</p>
-    <h1>I love you ❤️</h1>
-    <p>as a friend 🤗</p>
-  </div>
+  if (lock === 'open') return <>
+    <Falling photos={photos} Photo={Photo} />
+    <div className="card secret">
+      <style>{css}</style>
+      <div className="rose"><Photo src="/photos/rose.jpeg" /></div>
+      <p>This rose is more than just a flower. It holds all the things I could never say. One smile from you makes my whole day bloom.</p>
+      <h1>I love you ❤️</h1>
+      <p>as a friend 🤗</p>
+    </div>
+  </>
 
   const pages = []
   for (let i = 0; i < photos.length; i += 2) pages.push(photos.slice(i, i + 2))

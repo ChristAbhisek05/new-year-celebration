@@ -29,11 +29,12 @@ const css = `
   from{transform:translate(-50%,-50%) scale(.3);opacity:1}
   to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.3);opacity:0}
 }
+.next-btn{margin-top:14px}
+.song-hint{font-size:.85rem;opacity:.7}
 `
 
 const hearts = ['❤️', '💖', '💗', '💕', '🌹', '💘']
 
-// Diary khulne par ek romantic chime (koi audio file nahi chahiye)
 const playChime = () => {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)()
@@ -71,29 +72,29 @@ const Falling = ({ photos, Photo }) => {
   </div>
 }
 
-export default function Diary({ photos, Photo }) {
+export default function Diary({ photos, Photo, onDone }) {
   const [turned, setTurned] = useState(0)
   const [lock, setLock] = useState('book')
   const [name, setName] = useState('')
   const [wrong, setWrong] = useState(false)
   const [bursts, setBursts] = useState([])
+  const [songDone, setSongDone] = useState(false)
 
-  // Diary khulne par romantic chime
   useEffect(() => {
     if (turned === 1) playChime()
   }, [turned])
 
-  // Rose page khulne par song bajega, page band hone par ruk jayega
+  // Rose page khulne par song bajega; jab tak khatam na ho, Next kaam nahi karega
   useEffect(() => {
     if (lock !== 'open') return
+    setSongDone(false)
     const song = new Audio('/rose-song.mp3')
-    song.loop = true
     song.volume = 0.5
-    song.play().catch(() => {})
+    song.onended = () => setSongDone(true)
+    song.play().catch(() => setSongDone(true))
     return () => song.pause()
   }, [lock])
 
-  // Rose page par hearts ke burst: har 1.2 second par random jagah, aur click par bhi
   useEffect(() => {
     if (lock !== 'open') return
     let id = 0
@@ -151,6 +152,13 @@ export default function Diary({ photos, Photo }) {
       <p>This rose is more than just a flower. It holds all the things I could never say. One smile from you makes my whole day bloom.</p>
       <h1>I love you ❤️</h1>
       <p>as a friend 🤗</p>
+      {!songDone && <p className="song-hint">Listen to the song first 🎵</p>}
+      <button
+        className="next-btn"
+        onClick={onDone}
+        disabled={!songDone}
+        style={{ opacity: songDone ? 1 : .5, cursor: songDone ? 'pointer' : 'not-allowed' }}
+      >Next ❤</button>
     </div>
   </>
 

@@ -1,0 +1,89 @@
+import { useState, useEffect } from 'react'
+import { startMusic, stopMusic } from './sound.js'
+
+const css = `
+.wrap{width:min(860px,100%,calc((100dvh - 60px) * 4 / 3))}
+.book{position:relative;width:100%;aspect-ratio:4/3;perspective:2200px;transition:transform 1.2s ease}
+.book.closed{transform:translateX(-25%)}
+.base,.leaf3{position:absolute;top:0;left:50%;width:50%;height:100%;cursor:pointer}
+.leaf3{transform-origin:left center;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.45,.05,.25,1),z-index 0s .5s}
+.leaf3.turned{transform:rotateY(-180deg)}
+.face,.base{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:6%;overflow:hidden;color:#6b1736;background:#fdf1e7;border-radius:0 14px 14px 0;box-shadow:inset 30px 0 30px -24px #0007,0 12px 30px #0006}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg);border-radius:14px 0 0 14px;box-shadow:inset -30px 0 30px -24px #0007,0 12px 30px #0006}
+.face.hard{background:linear-gradient(135deg,#b32456,#6e0f31);color:#fff0f5;border-left:14px solid #4d0a22;justify-content:center}
+.big{font-size:3.5rem}
+.photo{position:relative;width:82%;height:42%;background:#fff;padding:6px 6px 16px;box-shadow:0 5px 12px #0004;rotate:-4deg}
+.photo:nth-child(2){rotate:4deg}
+.photo::before{content:'';position:absolute;top:-9px;left:36%;width:28%;height:18px;background:#f4a6bfaa}
+.photo span{position:absolute;right:-8px;bottom:-8px;font-size:1.6rem}
+.secret{margin:auto}
+.secret input{width:100%;margin-top:16px;padding:12px;border-radius:30px;border:0;text-align:center;font:700 1rem Quicksand,sans-serif}
+.rose{width:200px;height:240px;margin:auto;border:6px solid #fff;border-radius:16px;overflow:hidden}
+`
+
+export default function Diary({ photos, Photo }) {
+  const [turned, setTurned] = useState(0)
+  const [lock, setLock] = useState('book')
+  const [name, setName] = useState('')
+  const [wrong, setWrong] = useState(false)
+
+  useEffect(() => { startMusic(); return stopMusic }, [])
+
+  const check = () => {
+    const n = name.toLowerCase().replace(/\s/g, '')
+    if (/abh?i+s+h?e+k|अभिषेक/.test(n)) setLock('open')
+    else setWrong(true)
+  }
+
+  if (lock === 'ask') return <div className="card secret">
+    <style>{css}</style>
+    <div className="big">🔒</div>
+    <h1>Who are you thinking about?</h1>
+    <p>Tell me the truth 🙈</p>
+    <input value={name} placeholder="Type the name..." autoFocus
+      onChange={e => { setName(e.target.value); setWrong(false) }}
+      onKeyDown={e => e.key === 'Enter' && check()} />
+    {wrong && <p>Hmm, tell me the truth 🥺</p>}
+    <button onClick={check}>Unlock 💖</button>
+  </div>
+
+  if (lock === 'open') return <div className="card secret">
+    <style>{css}</style>
+    <div className="rose"><Photo src="/photos/rose.jpeg" /></div>
+        <p>This rose is more than just a flower. It holds all the things I could never say. One smile from you makes my whole day bloom.</p>
+    <h1>I love you ❤️</h1>
+    <p>as a friend 🤗</p>
+  </div>
+
+  const pages = []
+  for (let i = 0; i < photos.length; i += 2) pages.push(photos.slice(i, i + 2))
+  const faces = ['cover', ...pages, 'end']
+  if (faces.length % 2) faces.push('blank')
+  const total = faces.length / 2
+
+  const show = f => {
+    if (f === 'cover') return <><div className="big">🌹</div><h1>Memories of 2026</h1><p>Tap to open 💖</p></>
+    if (f === 'end') return <><div className="big">💖</div><h1>Keep smiling</h1></>
+    if (f === 'blank') return <div className="big">🌹</div>
+    return f.map(p => <div className="photo" key={p}><Photo src={p} /><span>🌹</span></div>)
+  }
+
+  return <div className="wrap">
+    <style>{css}</style>
+    <div className={`book ${turned === 0 ? 'closed' : ''}`}>
+      <div className="base" onClick={() => setLock('ask')}>
+        <div className="big">🔒</div><p>Ek secret hai, tap karo</p>
+      </div>
+      {Array.from({ length: total }, (_, i) => {
+        const done = i < turned
+        return <div key={i} className={`leaf3 ${done ? 'turned' : ''}`}
+          style={{ zIndex: done ? i + 1 : total - i }}
+          onClick={() => setTurned(done ? i : i + 1)}>
+          <div className={`face ${i === 0 ? 'hard' : ''}`}>{show(faces[i * 2])}</div>
+          <div className="face back">{show(faces[i * 2 + 1])}</div>
+        </div>
+      })}
+    </div>
+  </div>
+}
